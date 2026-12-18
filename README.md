@@ -1,7 +1,25 @@
 # Fix VF Non-Hinting.glyphsPlugin
 
-This is a plugin for the [Glyphs font editor](https://glyphsapp.com/) by Georg Seifert.
+This is a plugin for [Glyphs 3](https://glyphsapp.com/), the font editor by Georg Seifert.
 It prepares unhinted TrueType variable fonts for good rasterization on all platforms, the same way [gftools](https://github.com/googlefonts/gftools) `fix-nonhinting` does: on every variable font export, it writes a `gasp` table that asks for smoothing at all sizes, and a minimal `prep` table that switches on dropout control. After installation, it will add the menu item *Edit > Set Up VF Non-Hinting…*
+
+### Glyphs 4
+
+You don't need this plugin in Glyphs 4.2 (4209) or later. There, both tables can be set directly with custom parameters on the Variable Font Setting in *File > Font Info > Exports*, and Glyphs writes them into the TTF and WOFF2 itself:
+
+	Property: gasp Table
+	Value: 65535 = 15;
+
+	Property: prep Table Assembly
+	Value:
+	PUSHW[ ]	/* 1 value pushed */
+	511
+	SCANCTRL[ ]	/* ScanConversionControl */
+	PUSHB[ ]	/* 1 value pushed */
+	4
+	SCANTYPE[ ]	/* ScanType */
+
+The script [Set VF Non-Hinting](https://github.com/RosaWagner/Glyphs-Scripts/blob/main/Hinting/Set%20VF%20Non-Hinting.py) sets both parameters on all Variable Font Settings of the frontmost font in one go.
 
 ### Installation
 
@@ -42,15 +60,15 @@ Only unhinted TrueType fonts are touched. CFF-based exports and fonts that conta
 
 ### Why?
 
-Glyphs writes no `prep` table for unhinted TrueType fonts. Without dropout control, thin parts of glyphs can disappear at small sizes in the Windows rasterizer (GDI) and in black-and-white rendering. The `gasp` value `15` asks Windows to smooth in both directions, at all sizes. macOS and FreeType mostly ignore `gasp`, so the table does no harm there.
+Glyphs 3 writes no `prep` table for unhinted TrueType fonts. Without dropout control, thin parts of glyphs can disappear at small sizes in the Windows rasterizer (GDI) and in black-and-white rendering. The `gasp` value `15` asks Windows to smooth in both directions, at all sizes. macOS and FreeType mostly ignore `gasp`, so the table does no harm there.
 
 ### Switching It Off
 
-Untick the checkbox next to the *Add prep table for non-hinting* parameter, or delete the parameter. In Glyphs 3, the parameter shows `1` instead of a checkbox; set it to `0` or untick it.
+Set the *Add prep table for non-hinting* parameter to `0`, untick it, or delete it. (In Glyphs 4, the parameter shows a checkbox instead of `1`.)
 
 ### Requirements
 
-The plugin needs the *FontTools* module, and *Brotli* for patching WOFF2 files. It was tested in Glyphs 3.5 and Glyphs 4.2. It may not work in previous versions.
+The plugin needs Glyphs 3 and the *FontTools* module, and *Brotli* for patching WOFF2 files. It was tested in Glyphs 3.5. It also runs in Glyphs 4.2, but there the [script](https://github.com/RosaWagner/Glyphs-Scripts/blob/main/Hinting/Set%20VF%20Non-Hinting.py) and the built-in parameters do the job without a plugin. It may not work in versions before Glyphs 3.5.
 
 ### License
 
